@@ -22,7 +22,7 @@ export const config={
   evalDir: path.join(backendDir, 'eval'),
 
   //Database
-  databaseUrl: process.env.DATABASE_URL || 'postgres://bhanupratap:bhanu123@localhost:5433/resolve_support',
+  databaseUrl: process.env.DATABASE_URL,
 
   //Gemini api
   geminiApiKey: process.env.GEMINI_API_KEY || '',

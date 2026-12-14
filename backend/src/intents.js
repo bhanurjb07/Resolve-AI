@@ -3,27 +3,30 @@ export const INTENTS = [
     key: 'billing_payment',
     label: 'Billing & payment',
     description: 'Charges, double billing, refunds, failed payments, payment methods.',
-    examples: ['I got charged twice and I wanna cancel and get my money back', "I canceled, but was still charged."],
+    examples: ['I got charged twice and I wanna cancel and get my money back', 'I canceled, but was still charged.'],
     sensitive: true,
   },
   {
     key: 'subscription_plan',
     label: 'Subscription & plans',
-    description: 'Premium not active after paying, Student / Family plans, trials, offers and promo codes, upgrading or changing plan.',
+    description:
+      'Premium not active after paying, Student / Family plans, trials, offers and promo codes, upgrading or changing plan.',
     examples: ['I paid for premium on the 19th... when on my desktop it says free', 'How can I get the 60-day trial?'],
     sensitive: false,
   },
   {
     key: 'account_access',
     label: 'Account access & security',
-    description: 'Cannot log in, password reset, hacked or compromised account, email/username problems, creating or linking accounts.',
-    examples: ['Someone has changed my email and hacked my Spotify', "got PW reset message... same thing. Help?"],
+    description:
+      'Cannot log in, password reset, hacked or compromised account, email/username problems, creating or linking accounts.',
+    examples: ['Someone has changed my email and hacked my Spotify', 'got PW reset message... same thing. Help?'],
     sensitive: true,
   },
   {
     key: 'playback_technical',
     label: 'App & playback problems',
-    description: 'App bugs, crashes, music pausing/skipping/not playing, offline-mode errors, slowness, device or OS compatibility, outages.',
+    description:
+      'App bugs, crashes, music pausing/skipping/not playing, offline-mode errors, slowness, device or OS compatibility, outages.',
     examples: ['My music keeps pausing whenever I open Twitter', 'Share button in android app just crashes Spotify'],
     sensitive: false,
   },
@@ -37,7 +40,8 @@ export const INTENTS = [
   {
     key: 'content_catalog',
     label: 'Music & content availability',
-    description: 'A song/album/artist is missing, greyed out or removed, wrong artist or metadata, release timing, availability in a country.',
+    description:
+      'A song/album/artist is missing, greyed out or removed, wrong artist or metadata, release timing, availability in a country.',
     examples: ["why isn't reputation on spotify yet", 'this album is bringing up the wrong artist'],
     sensitive: false,
   },
@@ -45,7 +49,10 @@ export const INTENTS = [
     key: 'how_to_question',
     label: 'How-to question',
     description: 'How to use or find a feature, setting or piece of product information.',
-    examples: ['is there a way I can see which device is playing from my account?', 'Is there a way to reset my listening history?'],
+    examples: [
+      'is there a way I can see which device is playing from my account?',
+      'Is there a way to reset my listening history?',
+    ],
     sensitive: false,
   },
   {

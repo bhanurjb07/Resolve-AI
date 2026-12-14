@@ -1,8 +1,8 @@
-import { pool, toVectorLiteral } from '../db/pool.js';
-import { config } from '../config.js';
+import {pool, toVectorLiteral} from '../db/pool.js';
+import {config} from '../config.js';
 
-export async function findSimilarCases(embedding, { topK = config.topK, excludeTweetId = null } = {}) {
-  const { rows } = await pool.query(
+export async function findSimilarCases(embedding, {topK = config.topK, excludeTweetId = null} = {}) {
+  const {rows} = await pool.query(
     `SELECT id, tweet_id, customer_text, brand_reply, thread, intent,
             1 - (embedding <=> $1::vector) AS similarity
        FROM support_cases

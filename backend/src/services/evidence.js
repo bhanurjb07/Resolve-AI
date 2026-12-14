@@ -1,5 +1,5 @@
-import { config } from '../config.js';
-import { isDmDeflection } from '../utils/text.js';
+import {config} from '../config.js';
+import {isDmDeflection} from '../utils/text.js';
 
 export function validateEvidence(cases, predictedIntent, options = {}) {
   const minSimilarity = options.minSimilarity ?? config.minSimilarity;

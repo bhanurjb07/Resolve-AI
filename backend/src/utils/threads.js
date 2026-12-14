@@ -1,6 +1,6 @@
 import crypto from 'crypto';
-import { cleanTweet, cleanBrandReply, isUsableCustomerText } from './text.js';
-import { readCsvRows } from './csv.js';
+import {cleanTweet, cleanBrandReply, isUsableCustomerText} from './text.js';
+import {readCsvRows} from './csv.js';
 
 const MAX_TURNS = 8;
 
@@ -44,8 +44,8 @@ export function buildCases(brandTweets, customerTweets) {
     if (!isUsableCustomerText(customerText) || brandReply.length < 10) continue;
 
     const thread = [
-      { role: 'customer', text: customerText },
-      { role: 'brand', text: brandReply },
+      {role: 'customer', text: customerText},
+      {role: 'brand', text: brandReply},
     ];
     let current = firstReply;
     while (thread.length < MAX_TURNS) {
@@ -53,11 +53,11 @@ export function buildCases(brandTweets, customerTweets) {
         (customerRepliesByParent.get(current.id) || []).filter((t) => t.author === opening.author),
       );
       if (!followUp) break;
-      thread.push({ role: 'customer', text: cleanTweet(followUp.text) });
+      thread.push({role: 'customer', text: cleanTweet(followUp.text)});
 
       const nextReply = earliest(brandRepliesByParent.get(followUp.id));
       if (!nextReply) break;
-      thread.push({ role: 'brand', text: cleanBrandReply(nextReply.text) });
+      thread.push({role: 'brand', text: cleanBrandReply(nextReply.text)});
       current = nextReply;
     }
 

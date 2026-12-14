@@ -1,8 +1,8 @@
-import { GoogleGenAI, Type } from '@google/genai';
-import { config } from '../config.js';
+import {GoogleGenAI, Type} from '@google/genai';
+import {config} from '../config.js';
 import logger from '../utils/loggers.js';
 
-export { Type };
+export {Type};
 
 let client = null;
 
@@ -10,7 +10,7 @@ function getClient() {
   if (!config.geminiApiKey) {
     throw new Error('GEMINI_API_KEY is not set. Add it to backend/.env (see backend/.env.example).');
   }
-  if (!client) client = new GoogleGenAI({ apiKey: config.geminiApiKey });
+  if (!client) client = new GoogleGenAI({apiKey: config.geminiApiKey});
   return client;
 }
 
@@ -27,7 +27,10 @@ async function waitForSlot() {
 
 function isRetryable(err) {
   const status = err.status || err.code;
-  return [429, 500, 502, 503, 504].includes(status) || /429|500|503|RESOURCE_EXHAUSTED|UNAVAILABLE|overloaded|fetch failed/i.test(err.message || '');
+  return (
+    [429, 500, 502, 503, 504].includes(status) ||
+    /429|500|503|RESOURCE_EXHAUSTED|UNAVAILABLE|overloaded|fetch failed/i.test(err.message || '')
+  );
 }
 
 function friendlyError(err) {
@@ -35,19 +38,23 @@ function friendlyError(err) {
   const raw = err.message || '';
   let message = raw;
   if (status === 403 && /denied access/i.test(raw)) {
-    message = 'Gemini refused the request (403): the Google Cloud project behind this API key has been denied access. ' +
+    message =
+      'Gemini refused the request (403): the Google Cloud project behind this API key has been denied access. ' +
       'Create a new key with "Create API key in new project" at https://aistudio.google.com/apikey and put it in backend/.env.';
   } else if (status === 403 || status === 401) {
     message = `Gemini rejected the API key (${status}). Check GEMINI_API_KEY in backend/.env.`;
   } else if (status === 404 && /model/i.test(raw)) {
     const suggestion = raw.match(/use (models\/)?([\w.-]+)/)?.[2];
-    message = `Gemini model not available (404). Set GEMINI_CHAT_MODEL / GEMINI_JUDGE_MODEL in backend/.env` +
+    message =
+      `Gemini model not available (404). Set GEMINI_CHAT_MODEL / GEMINI_JUDGE_MODEL in backend/.env` +
       (suggestion ? ` to e.g. ${suggestion}.` : '.');
   } else if (status === 429) {
     const metric = raw.match(/metric: [\w./]+\/(\w+), limit: (\d+), model: ([\w.-]+)/);
     message = metric
       ? `Gemini quota exceeded (429): ${metric[1]} limit ${metric[2]} for ${metric[3]}.` +
-        (isDailyQuota(err) ? ' This is a DAILY limit - wait for the reset (midnight Pacific time) or use a different model / paid key.' : '')
+        (isDailyQuota(err)
+          ? ' This is a DAILY limit - wait for the reset (midnight Pacific time) or use a different model / paid key.'
+          : '')
       : 'Gemini quota exceeded (429). Lower GEMINI_RPM, wait, or use a model with a higher free quota.';
   }
   const friendly = new Error(message);
@@ -72,22 +79,24 @@ async function withRetry(fn, attempts = 5) {
     } catch (err) {
       if (!isRetryable(err) || isDailyQuota(err) || attempt >= attempts) throw friendlyError(err);
       const delay = suggestedDelayMs(err) || 2000 * 2 ** (attempt - 1);
-      logger.warn(`Gemini call failed (${err.status || err.message}). Retry ${attempt}/${attempts - 1} in ${delay / 1000}s`);
+      logger.warn(
+        `Gemini call failed (${err.status || err.message}). Retry ${attempt}/${attempts - 1} in ${delay / 1000}s`,
+      );
       await sleep(delay);
     }
   }
 }
 
-export async function generateJson({ prompt, schema, model = config.chatModel, temperature = 0 }) {
+export async function generateJson({prompt, schema, model = config.chatModel, temperature = 0}) {
   const generationConfig = {
     temperature,
     responseMimeType: 'application/json',
     responseSchema: schema,
   };
-  if (model.startsWith('gemini-2.5-flash')) generationConfig.thinkingConfig = { thinkingBudget: 0 };
+  if (model.startsWith('gemini-2.5-flash')) generationConfig.thinkingConfig = {thinkingBudget: 0};
 
   const response = await withRetry(() =>
-    getClient().models.generateContent({ model, contents: prompt, config: generationConfig }),
+    getClient().models.generateContent({model, contents: prompt, config: generationConfig}),
   );
   return JSON.parse(response.text);
 }
@@ -100,7 +109,7 @@ export async function embedTexts(texts) {
       getClient().models.embedContent({
         model: config.embeddingModel,
         contents: batch,
-        config: { taskType: 'SEMANTIC_SIMILARITY', outputDimensionality: config.embeddingDim },
+        config: {taskType: 'SEMANTIC_SIMILARITY', outputDimensionality: config.embeddingDim},
       }),
     );
     vectors.push(...response.embeddings.map((e) => e.values));

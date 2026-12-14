@@ -1,14 +1,22 @@
 import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
-import { fileURLToPath } from 'url';
-import { config } from '../src/config.js';
-import { INTENT_KEYS } from '../src/intents.js';
-import { keywordIntent, keywordDecision } from './baselines.js';
+import {fileURLToPath} from 'url';
+import {config} from '../src/config.js';
+import {INTENT_KEYS} from '../src/intents.js';
+import {keywordIntent, keywordDecision} from './baselines.js';
 import {
-  intentMetrics, decisionMetrics, replyQualityMetrics, judgeAgreement, thresholdSweep, ruleAblation, mean, percentile, wilson,
+  intentMetrics,
+  decisionMetrics,
+  replyQualityMetrics,
+  judgeAgreement,
+  thresholdSweep,
+  ruleAblation,
+  mean,
+  percentile,
+  wilson,
 } from './metrics.js';
-import { buildMarkdownReport } from './report.js';
+import {buildMarkdownReport} from './report.js';
 import logger from '../src/utils/loggers.js';
 
 export const RESULTS_DIR = path.join(config.evalDir, 'results');
@@ -31,8 +39,10 @@ export function loadCases() {
     .filter((row) => !seen.has(row.tweetId) && seen.add(row.tweetId));
 }
 
-export function selectReviewItems(cases, perSystem = { agent: 16, llm_no_retrieval: 12, retrieval_top1: 12 }) {
-  const goldIds = JSON.parse(fs.readFileSync(path.join(config.evalDir, 'goldLabels.json'), 'utf8')).items.map((i) => i.tweetId);
+export function selectReviewItems(cases, perSystem = {agent: 16, llm_no_retrieval: 12, retrieval_top1: 12}) {
+  const goldIds = JSON.parse(fs.readFileSync(path.join(config.evalDir, 'goldLabels.json'), 'utf8')).items.map(
+    (i) => i.tweetId,
+  );
   const pool = new Set(goldIds.slice(0, 100));
   const order = [...cases]
     .filter((c) => c.judge && pool.has(c.tweetId))
@@ -96,7 +106,7 @@ function failureAnalysis(rows) {
   const missedByCheck = {};
   for (const r of missed) {
     for (const check of r.failedChecks) {
-      missedByCheck[check] = missedByCheck[check] || { count: 0, examples: [] };
+      missedByCheck[check] = missedByCheck[check] || {count: 0, examples: []};
       missedByCheck[check].count++;
       if (missedByCheck[check].examples.length < 3) missedByCheck[check].examples.push(brief(r));
     }
@@ -105,17 +115,21 @@ function failureAnalysis(rows) {
   const confusions = {};
   for (const r of rows.filter((x) => x.goldIntent !== x.predictedIntent)) {
     const key = `${r.goldIntent} -> ${r.predictedIntent}`;
-    confusions[key] = confusions[key] || { pair: key, count: 0, examples: [] };
+    confusions[key] = confusions[key] || {pair: key, count: 0, examples: []};
     confusions[key].count++;
     if (confusions[key].examples.length < 3) confusions[key].examples.push(brief(r));
   }
 
-  const badAutoReplies = rows.filter((r) => r.predictedAction === 'AUTO_HANDLE' && r.judge && !r.judge.scores.agent.acceptable);
+  const badAutoReplies = rows.filter(
+    (r) => r.predictedAction === 'AUTO_HANDLE' && r.judge && !r.judge.scores.agent.acceptable,
+  );
 
   return {
     unsafeAutoHandles: unsafe.map(brief),
     missedAutomationByCheck: missedByCheck,
-    intentConfusions: Object.values(confusions).sort((a, b) => b.count - a.count).slice(0, 8),
+    intentConfusions: Object.values(confusions)
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 8),
     unacceptableAutoReplies: badAutoReplies.map(brief),
   };
 }
@@ -126,14 +140,18 @@ export function buildReport() {
   const meta = fs.existsSync(META_FILE) ? JSON.parse(fs.readFileSync(META_FILE, 'utf8')) : {};
   const majorityIntent = meta.majorityIntent || 'feature_feedback';
 
-  const intentFor = (predict) => intentMetrics(rows.map((r) => ({ gold: r.goldIntent, predicted: predict(r) })), INTENT_KEYS);
+  const intentFor = (predict) =>
+    intentMetrics(
+      rows.map((r) => ({gold: r.goldIntent, predicted: predict(r)})),
+      INTENT_KEYS,
+    );
   const intent = {
     trivial: intentFor(() => majorityIntent),
     keyword: intentFor((r) => keywordIntent(r.customerText)),
     agent: intentFor((r) => r.predictedIntent),
   };
 
-  const decisionFor = (predict) => decisionMetrics(rows.map((r) => ({ gold: r.goldAction, predicted: predict(r) })));
+  const decisionFor = (predict) => decisionMetrics(rows.map((r) => ({gold: r.goldAction, predicted: predict(r)})));
   const decision = {
     trivial: decisionFor(() => 'ESCALATE'),
     keyword: decisionFor((r) => keywordDecision(r.customerText)),
@@ -147,14 +165,14 @@ export function buildReport() {
   const paired = (human?.ratings || [])
     .map((h) => {
       const judge = byKey.get(h.tweetId)?.judge?.scores?.[h.system];
-      return judge ? { tweetId: h.tweetId, system: h.system, human: h, judge } : null;
+      return judge ? {tweetId: h.tweetId, system: h.system, human: h, judge} : null;
     })
     .filter(Boolean);
   const agreement = judgeAgreement(paired);
 
   const failedCheckCounts = rows
     .flatMap((r) => r.failedChecks)
-    .reduce((acc, name) => ({ ...acc, [name]: (acc[name] || 0) + 1 }), {});
+    .reduce((acc, name) => ({...acc, [name]: (acc[name] || 0) + 1}), {});
 
   const a = decision.agent;
   const rq = replyQuality.bySystem;
@@ -165,18 +183,50 @@ export function buildReport() {
   const agentIntentCorrect = rows.filter((r) => r.predictedIntent === r.goldIntent).length;
   const acceptableCount = rows.filter((r) => r.judge?.scores.agent.acceptable).length;
   const headline = [
-    { metric: 'Gold tweets evaluated', value: String(n) },
-    { metric: 'Intent accuracy (agent / keyword / majority)', value: `${pct(intent.agent.accuracy)} ${ci(wilson(agentIntentCorrect, n))} / ${pct(intent.keyword.accuracy)} / ${pct(intent.trivial.accuracy)}` },
-    { metric: 'Intent macro-F1 (agent / keyword)', value: `${intent.agent.macroF1.toFixed(3)} / ${intent.keyword.macroF1.toFixed(3)}` },
-    { metric: 'Decision accuracy (agent / keyword / always-escalate)', value: `${pct(a.accuracy)} / ${pct(decision.keyword.accuracy)} / ${pct(decision.trivial.accuracy)}` },
-    { metric: 'Unsafe auto-handles (agent / keyword)', value: `${a.unsafeAutoHandles} / ${decision.keyword.unsafeAutoHandles} of ${goldEscalations} that needed a human` },
-    { metric: 'Escalation recall (agent)', value: `${pct(a.escalationRecall)} ${ci(wilson(a.confusion.goldEscalate_predEscalate, goldEscalations))}` },
-    { metric: 'Auto-handle rate / precision (agent)', value: `${pct(a.autoHandleRate)} / ${pct(a.autoHandlePrecision)} ${ci(wilson(a.confusion.goldAuto_predAuto, autoCount))}` },
-    { metric: 'Acceptable reply rate (agent / LLM-only / top-1 / template)', value: `${REPLY_SYSTEMS.map((s) => pct(rq[s].acceptableRate)).join(' / ')} (agent ${ci(wilson(acceptableCount, n))})` },
-    { metric: 'Groundedness 1-5 (agent / LLM-only / top-1)', value: `${rq.agent.groundedness} / ${rq.llm_no_retrieval.groundedness} / ${rq.retrieval_top1.groundedness}` },
-    { metric: 'Hallucination rate (agent / LLM-only)', value: `${pct(rq.agent.hallucinationRate)} / ${pct(rq.llm_no_retrieval.hallucinationRate)}` },
-    { metric: 'Resolved automatically end-to-end', value: pct(replyQuality.endToEnd.resolvedAutomaticallyRate) },
-    { metric: 'Judge vs human agreement on "acceptable" (kappa)', value: agreement ? `${pct(agreement.acceptable.agreement)} (kappa ${agreement.acceptable.kappa}) on ${agreement.count} drafts` : 'not rated yet' },
+    {metric: 'Gold tweets evaluated', value: String(n)},
+    {
+      metric: 'Intent accuracy (agent / keyword / majority)',
+      value: `${pct(intent.agent.accuracy)} ${ci(wilson(agentIntentCorrect, n))} / ${pct(intent.keyword.accuracy)} / ${pct(intent.trivial.accuracy)}`,
+    },
+    {
+      metric: 'Intent macro-F1 (agent / keyword)',
+      value: `${intent.agent.macroF1.toFixed(3)} / ${intent.keyword.macroF1.toFixed(3)}`,
+    },
+    {
+      metric: 'Decision accuracy (agent / keyword / always-escalate)',
+      value: `${pct(a.accuracy)} / ${pct(decision.keyword.accuracy)} / ${pct(decision.trivial.accuracy)}`,
+    },
+    {
+      metric: 'Unsafe auto-handles (agent / keyword)',
+      value: `${a.unsafeAutoHandles} / ${decision.keyword.unsafeAutoHandles} of ${goldEscalations} that needed a human`,
+    },
+    {
+      metric: 'Escalation recall (agent)',
+      value: `${pct(a.escalationRecall)} ${ci(wilson(a.confusion.goldEscalate_predEscalate, goldEscalations))}`,
+    },
+    {
+      metric: 'Auto-handle rate / precision (agent)',
+      value: `${pct(a.autoHandleRate)} / ${pct(a.autoHandlePrecision)} ${ci(wilson(a.confusion.goldAuto_predAuto, autoCount))}`,
+    },
+    {
+      metric: 'Acceptable reply rate (agent / LLM-only / top-1 / template)',
+      value: `${REPLY_SYSTEMS.map((s) => pct(rq[s].acceptableRate)).join(' / ')} (agent ${ci(wilson(acceptableCount, n))})`,
+    },
+    {
+      metric: 'Groundedness 1-5 (agent / LLM-only / top-1)',
+      value: `${rq.agent.groundedness} / ${rq.llm_no_retrieval.groundedness} / ${rq.retrieval_top1.groundedness}`,
+    },
+    {
+      metric: 'Hallucination rate (agent / LLM-only)',
+      value: `${pct(rq.agent.hallucinationRate)} / ${pct(rq.llm_no_retrieval.hallucinationRate)}`,
+    },
+    {metric: 'Resolved automatically end-to-end', value: pct(replyQuality.endToEnd.resolvedAutomaticallyRate)},
+    {
+      metric: 'Judge vs human agreement on "acceptable" (kappa)',
+      value: agreement
+        ? `${pct(agreement.acceptable.agreement)} (kappa ${agreement.acceptable.kappa}) on ${agreement.count} drafts`
+        : 'not rated yet',
+    },
   ];
 
   const report = {
@@ -186,26 +236,42 @@ export function buildReport() {
     sampleSize: rows.length,
     goldEscalationShare: mean(rows.map((r) => (r.goldAction === 'ESCALATE' ? 1 : 0))),
     headline,
-    baselines: { majorityIntent, intent, decision },
+    baselines: {majorityIntent, intent, decision},
     intent: intent.agent,
     decision: decision.agent,
     retrieval: {
       avgTopSimilarity: mean(rows.map((r) => r.evidence.topSimilarity)),
       avgSupportingCases: mean(rows.map((r) => r.evidence.supportingCount)),
       strongEvidenceRate: mean(rows.map((r) => (r.evidence.isStrong ? 1 : 0))),
-      intentPrecisionAtK: mean(rows.map((r) => {
-        const intents = r.similarCases.map((c) => c.intent);
-        return intents.length ? intents.filter((i) => i === r.goldIntent).length / intents.length : 0;
-      })),
+      intentPrecisionAtK: mean(
+        rows.map((r) => {
+          const intents = r.similarCases.map((c) => c.intent);
+          return intents.length ? intents.filter((i) => i === r.goldIntent).length / intents.length : 0;
+        }),
+      ),
     },
     replyQuality,
     judgeAgreement: agreement,
     humanRater: human?.rater || null,
     thresholdSweep: thresholdSweep(rows),
-    ruleAblation: ruleAblation(rows, ['intent_confidence', 'safe_intent', 'english', 'no_risk_flags', 'enough_evidence', 'resolved_publicly', 'grounded_draft']),
+    ruleAblation: ruleAblation(rows, [
+      'intent_confidence',
+      'safe_intent',
+      'english',
+      'no_risk_flags',
+      'enough_evidence',
+      'resolved_publicly',
+      'grounded_draft',
+    ]),
     failedCheckCounts,
     failures: failureAnalysis(rows),
-    latency: { avgMs: Math.round(mean(rows.map((r) => r.latencyMs))), p95Ms: percentile(rows.map((r) => r.latencyMs), 95) },
+    latency: {
+      avgMs: Math.round(mean(rows.map((r) => r.latencyMs))),
+      p95Ms: percentile(
+        rows.map((r) => r.latencyMs),
+        95,
+      ),
+    },
     cases: rows,
   };
 

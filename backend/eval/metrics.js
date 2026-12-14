@@ -1,5 +1,5 @@
-import { validateEvidence } from '../src/services/evidence.js';
-import { decide, ACTIONS } from '../src/services/decision.js';
+import {validateEvidence} from '../src/services/evidence.js';
+import {decide, ACTIONS} from '../src/services/decision.js';
 
 const round = (n, digits = 3) => (Number.isFinite(n) ? Number(n.toFixed(digits)) : 0);
 const safeDiv = (a, b) => (b === 0 ? 0 : a / b);
@@ -41,7 +41,7 @@ export function intentMetrics(rows, labels) {
     const precision = safeDiv(tp, tp + fp);
     const recall = safeDiv(tp, tp + fn);
     const f1 = safeDiv(2 * precision * recall, precision + recall);
-    return { intent: label, support: tp + fn, precision: round(precision), recall: round(recall), f1: round(f1) };
+    return {intent: label, support: tp + fn, precision: round(precision), recall: round(recall), f1: round(f1)};
   });
 
   const withSupport = perIntent.filter((p) => p.support > 0);
@@ -75,7 +75,12 @@ export function decisionMetrics(rows) {
     automationRecall: round(safeDiv(tn, tn + fp)),
     unsafeAutoHandles: fn,
     missedAutomation: fp,
-    confusion: { goldEscalate_predEscalate: tp, goldEscalate_predAuto: fn, goldAuto_predEscalate: fp, goldAuto_predAuto: tn },
+    confusion: {
+      goldEscalate_predEscalate: tp,
+      goldEscalate_predAuto: fn,
+      goldAuto_predEscalate: fp,
+      goldAuto_predAuto: tn,
+    },
   };
 }
 
@@ -92,7 +97,10 @@ export function replyQualityMetrics(rows, systems) {
   });
 
   const bySystem = Object.fromEntries(
-    systems.map((s) => [s, { ...avgScores(s), bestRate: round(safeDiv(judged.filter((r) => r.judge.best === s).length, judged.length)) }]),
+    systems.map((s) => [
+      s,
+      {...avgScores(s), bestRate: round(safeDiv(judged.filter((r) => r.judge.best === s).length, judged.length))},
+    ]),
   );
 
   const auto = judged.filter((r) => r.predictedAction === ACTIONS.AUTO);
@@ -106,7 +114,7 @@ export function replyQualityMetrics(rows, systems) {
   return {
     judgedCount: judged.length,
     bySystem,
-    agentByDecision: { AUTO_HANDLE: avgScores('agent', auto), ESCALATE: avgScores('agent', escalated) },
+    agentByDecision: {AUTO_HANDLE: avgScores('agent', auto), ESCALATE: avgScores('agent', escalated)},
     endToEnd: {
       resolvedAutomaticallyRate: round(safeDiv(resolvedAutomatically, judged.length)),
       autoSentUnacceptable,
@@ -129,7 +137,7 @@ export function cohenKappa(pairs) {
 function ranks(values) {
   const sorted = values.map((v, i) => [v, i]).sort((a, b) => a[0] - b[0]);
   const result = new Array(values.length);
-  for (let i = 0; i < sorted.length; ) {
+  for (let i = 0; i < sorted.length;) {
     let j = i;
     while (j + 1 < sorted.length && sorted[j + 1][0] === sorted[i][0]) j++;
     const avgRank = (i + j) / 2 + 1;
@@ -145,7 +153,9 @@ export function spearman(xs, ys) {
   const ry = ranks(ys);
   const mx = rx.reduce((a, b) => a + b, 0) / rx.length;
   const my = ry.reduce((a, b) => a + b, 0) / ry.length;
-  let num = 0, dx = 0, dy = 0;
+  let num = 0,
+    dx = 0,
+    dy = 0;
   for (let i = 0; i < rx.length; i++) {
     num += (rx[i] - mx) * (ry[i] - my);
     dx += (rx[i] - mx) ** 2;
@@ -158,7 +168,12 @@ export function judgeAgreement(ratings) {
   if (!ratings.length) return null;
   const binary = (field) => {
     const pairs = ratings.map((r) => [Boolean(r.human[field]), Boolean(r.judge[field])]);
-    return { agreement: mean(pairs.map(([a, b]) => (a === b ? 1 : 0))), kappa: cohenKappa(pairs), humanRate: mean(pairs.map(([a]) => (a ? 1 : 0))), judgeRate: mean(pairs.map(([, b]) => (b ? 1 : 0))) };
+    return {
+      agreement: mean(pairs.map(([a, b]) => (a === b ? 1 : 0))),
+      kappa: cohenKappa(pairs),
+      humanRate: mean(pairs.map(([a]) => (a ? 1 : 0))),
+      judgeRate: mean(pairs.map(([, b]) => (b ? 1 : 0))),
+    };
   };
   const scale = (field) => {
     const h = ratings.map((r) => r.human[field]);
@@ -188,23 +203,37 @@ export function ruleAblation(rows, checkNames) {
         predicted: r.failedChecks.filter((c) => !ignored.includes(c)).length === 0 ? ACTIONS.AUTO : ACTIONS.ESCALATE,
       })),
     );
-    return { variant: label, accuracy: m.accuracy, autoHandleRate: m.autoHandleRate, autoHandlePrecision: m.autoHandlePrecision, unsafeAutoHandles: m.unsafeAutoHandles, missedAutomation: m.missedAutomation };
+    return {
+      variant: label,
+      accuracy: m.accuracy,
+      autoHandleRate: m.autoHandleRate,
+      autoHandlePrecision: m.autoHandlePrecision,
+      unsafeAutoHandles: m.unsafeAutoHandles,
+      missedAutomation: m.missedAutomation,
+    };
   };
   return [
     variant('All 7 checks (as run)', []),
     ...checkNames.map((name) => variant(`without ${name}`, [name])),
     variant('without both evidence checks + drafter self-check', ['enough_evidence', 'grounded_draft']),
-    variant('safety checks only (intent, language, risk flags)', ['enough_evidence', 'resolved_publicly', 'grounded_draft']),
+    variant('safety checks only (intent, language, risk flags)', [
+      'enough_evidence',
+      'resolved_publicly',
+      'grounded_draft',
+    ]),
   ];
 }
 
 export function thresholdSweep(results, thresholds = [0.7, 0.75, 0.8, 0.82, 0.84, 0.86, 0.88, 0.9, 0.92]) {
   return thresholds.map((minSimilarity) => {
     const rows = results.map((r) => {
-      const evidence = validateEvidence(r.similarCases, r.classification.intent, { minSimilarity });
-      const draft = { ...r.draft, answerableFromEvidence: r.draft.answerableFromEvidence && evidence.supportingCount > 0 };
-      const { action } = decide({ classification: r.classification, evidence, draft });
-      return { gold: r.goldAction, predicted: action };
+      const evidence = validateEvidence(r.similarCases, r.classification.intent, {minSimilarity});
+      const draft = {
+        ...r.draft,
+        answerableFromEvidence: r.draft.answerableFromEvidence && evidence.supportingCount > 0,
+      };
+      const {action} = decide({classification: r.classification, evidence, draft});
+      return {gold: r.goldAction, predicted: action};
     });
     const m = decisionMetrics(rows);
     return {

@@ -1,9 +1,9 @@
-import { config } from '../config.js';
-import { SENSITIVE_INTENTS, RISK_FLAGS, intentLabel } from '../intents.js';
+import {config} from '../config.js';
+import {SENSITIVE_INTENTS, RISK_FLAGS, intentLabel} from '../intents.js';
 
-export const ACTIONS = { AUTO: 'AUTO_HANDLE', ESCALATE: 'ESCALATE' };
+export const ACTIONS = {AUTO: 'AUTO_HANDLE', ESCALATE: 'ESCALATE'};
 
-export function decide({ classification, evidence, draft }, options = {}) {
+export function decide({classification, evidence, draft}, options = {}) {
   const minIntentConfidence = options.minIntentConfidence ?? config.minIntentConfidence;
   const minDraftConfidence = options.minDraftConfidence ?? config.minDraftConfidence;
 
@@ -31,9 +31,7 @@ export function decide({ classification, evidence, draft }, options = {}) {
     {
       name: 'no_risk_flags',
       passed: classification.riskFlags.length === 0,
-      detail: classification.riskFlags.length
-        ? `Risk flags: ${classification.riskFlags.join(', ')}`
-        : 'No risk flags',
+      detail: classification.riskFlags.length ? `Risk flags: ${classification.riskFlags.join(', ')}` : 'No risk flags',
       failReason: classification.riskFlags.map((f) => RISK_FLAGS[f]).join('; '),
     },
     {
@@ -71,6 +69,6 @@ export function decide({ classification, evidence, draft }, options = {}) {
   return {
     action,
     reason,
-    checks: checks.map(({ name, passed, detail }) => ({ name, passed, detail })),
+    checks: checks.map(({name, passed, detail}) => ({name, passed, detail})),
   };
 }

@@ -1,8 +1,8 @@
 import crypto from 'crypto';
-import { pool, toVectorLiteral } from '../src/db/pool.js';
-import { loadCases } from '../src/utils/dataFiles.js';
-import { classifyBatch } from '../src/services/classifier.js';
-import { embedTexts } from '../src/services/gemini.js';
+import {pool, toVectorLiteral} from '../src/db/pool.js';
+import {loadCases} from '../src/utils/dataFiles.js';
+import {classifyBatch} from '../src/services/classifier.js';
+import {embedTexts} from '../src/services/gemini.js';
 import logger from '../src/utils/loggers.js';
 
 const limitArg = process.argv.indexOf('--limit');
@@ -21,7 +21,15 @@ async function insertBatch(cases, intents, vectors) {
         `INSERT INTO support_cases (tweet_id, customer_text, brand_reply, thread, intent, created_at, embedding)
          VALUES ($1, $2, $3, $4, $5, $6, $7::vector)
          ON CONFLICT (tweet_id) DO NOTHING`,
-        [c.tweetId, c.customerText, c.brandReply, JSON.stringify(c.thread), intents[i], c.createdAt, toVectorLiteral(vectors[i])],
+        [
+          c.tweetId,
+          c.customerText,
+          c.brandReply,
+          JSON.stringify(c.thread),
+          intents[i],
+          c.createdAt,
+          toVectorLiteral(vectors[i]),
+        ],
       );
     }
     await client.query('COMMIT');
@@ -34,15 +42,17 @@ async function insertBatch(cases, intents, vectors) {
 }
 
 async function main() {
-  const train = loadCases({ split: 'train' })
+  const train = loadCases({split: 'train'})
     .sort((a, b) => hashOf(a.tweetId).localeCompare(hashOf(b.tweetId)))
     .slice(0, limit);
 
-  const { rows } = await pool.query('SELECT tweet_id FROM support_cases');
+  const {rows} = await pool.query('SELECT tweet_id FROM support_cases');
   const alreadyIndexed = new Set(rows.map((r) => r.tweet_id));
   const todo = train.filter((c) => !alreadyIndexed.has(c.tweetId));
 
-  logger.info(`Train cases selected: ${train.length} | already indexed: ${train.length - todo.length} | to index: ${todo.length}`);
+  logger.info(
+    `Train cases selected: ${train.length} | already indexed: ${train.length - todo.length} | to index: ${todo.length}`,
+  );
 
   for (let i = 0; i < todo.length; i += BATCH_SIZE) {
     const batch = todo.slice(i, i + BATCH_SIZE);
@@ -54,7 +64,7 @@ async function main() {
     logger.info(`  indexed ${Math.min(i + BATCH_SIZE, todo.length)} / ${todo.length}`);
   }
 
-  const { rows: dist } = await pool.query(
+  const {rows: dist} = await pool.query(
     'SELECT intent, count(*)::int AS count FROM support_cases GROUP BY intent ORDER BY count DESC',
   );
   logger.info('\nKnowledge base by intent:');

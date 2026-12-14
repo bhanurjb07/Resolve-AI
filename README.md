@@ -23,7 +23,7 @@ For every incoming customer tweet it:
 
 ## Reproduce the headline results (under 15 minutes)
 
-Everything the numbers depend on is committed: the embedded knowledge base (`data/kb/support_cases.jsonl.gz`), the raw output for every gold tweet (`backend/eval/results/cases.jsonl`) and the human ratings (`backend/eval/humanRatings.json`). **No API key is needed for this path.**
+Everything the numbers depend on is committed: the embedded knowledge base (`data/kb/support_cases.jsonl.gz`), the raw output for every gold tweet (`backend/eval/results/cases.jsonl`). **No API key is needed for this path.**
 
 Prerequisites: Node.js 20+ and Docker Desktop.
 
@@ -157,7 +157,7 @@ Resolve-AI/
 |-- backend/
 |   |-- src/                      config, intents, Express app, routes, services, db, utils
 |   |-- scripts/                  analyzeBrands, buildCases, discoverIntents, initDB, indexCases, calibrateThreshold, exportKb, importKb
-|   |-- eval/                     goldLabels.json, humanRatings.json, runEval, judge, baselines, metrics, buildReport, report, results/
+|   |-- eval/                     goldLabels.json, runEval, judge, baselines, metrics, buildReport, report, results/
 |   `-- tests/                    Vitest + Supertest
 `-- frontend/src/components/      Playground, ResultView, EvaluationReport, HumanReview, DatasetOverview
 ```

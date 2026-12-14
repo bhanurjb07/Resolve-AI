@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-12T21:15:58.758Z",
+  "generatedAt": "2026-12-14T17:51:11.710Z",
   "brand": "SpotifyCares",
   "setup": {
     "brand": "SpotifyCares",
@@ -24,7 +24,7 @@
     },
     {
       "metric": "Intent accuracy (agent / keyword / majority)",
-      "value": "90.3% [82.6%–94.8%] / 63.4% / 14.0%"
+      "value": "90.3% [82.6%-94.8%] / 63.4% / 14.0%"
     },
     {
       "metric": "Intent macro-F1 (agent / keyword)",
@@ -40,15 +40,15 @@
     },
     {
       "metric": "Escalation recall (agent)",
-      "value": "100.0% [90.8%–100.0%]"
+      "value": "100.0% [90.8%-100.0%]"
     },
     {
       "metric": "Auto-handle rate / precision (agent)",
-      "value": "20.4% / 100.0% [83.2%–100.0%]"
+      "value": "20.4% / 100.0% [83.2%-100.0%]"
     },
     {
       "metric": "Acceptable reply rate (agent / LLM-only / top-1 / template)",
-      "value": "73.1% / 25.8% / 44.1% / 32.3% (agent [63.3%–81.1%])"
+      "value": "73.1% / 25.8% / 44.1% / 32.3% (agent [63.3%-81.1%])"
     },
     {
       "metric": "Groundedness 1-5 (agent / LLM-only / top-1)",
@@ -1260,7 +1260,7 @@
     },
     "intentConfusions": [
       {
-        "pair": "subscription_plan → account_access",
+        "pair": "subscription_plan -> account_access",
         "count": 1,
         "examples": [
           {
@@ -1279,7 +1279,7 @@
         ]
       },
       {
-        "pair": "content_catalog → other",
+        "pair": "content_catalog -> other",
         "count": 1,
         "examples": [
           {
@@ -1298,7 +1298,7 @@
         ]
       },
       {
-        "pair": "playback_technical → feature_feedback",
+        "pair": "playback_technical -> feature_feedback",
         "count": 1,
         "examples": [
           {
@@ -1317,7 +1317,7 @@
         ]
       },
       {
-        "pair": "other → feature_feedback",
+        "pair": "other -> feature_feedback",
         "count": 1,
         "examples": [
           {
@@ -1336,7 +1336,7 @@
         ]
       },
       {
-        "pair": "playback_technical → account_access",
+        "pair": "playback_technical -> account_access",
         "count": 1,
         "examples": [
           {
@@ -1355,7 +1355,7 @@
         ]
       },
       {
-        "pair": "how_to_question → feature_feedback",
+        "pair": "how_to_question -> feature_feedback",
         "count": 1,
         "examples": [
           {
@@ -1374,7 +1374,7 @@
         ]
       },
       {
-        "pair": "billing_payment → subscription_plan",
+        "pair": "billing_payment -> subscription_plan",
         "count": 1,
         "examples": [
           {
@@ -1393,7 +1393,7 @@
         ]
       },
       {
-        "pair": "other → content_catalog",
+        "pair": "other -> content_catalog",
         "count": 1,
         "examples": [
           {

@@ -1,18 +1,23 @@
-import { generateJson, Type } from './gemini.js';
-import { config } from '../config.js';
-import { intentLabel } from '../intents.js';
+import {generateJson, Type} from './gemini.js';
+import {config} from '../config.js';
+import {intentLabel} from '../intents.js';
 
 const draftSchema = {
   type: Type.OBJECT,
   properties: {
-    reply: { type: Type.STRING, description: 'The tweet reply, max 280 characters' },
-    usedCaseIds: { type: Type.ARRAY, items: { type: Type.INTEGER }, description: 'ids of the past cases the reply is based on' },
+    reply: {type: Type.STRING, description: 'The tweet reply, max 280 characters'},
+    usedCaseIds: {
+      type: Type.ARRAY,
+      items: {type: Type.INTEGER},
+      description: 'ids of the past cases the reply is based on',
+    },
     answerableFromEvidence: {
       type: Type.BOOLEAN,
-      description: 'true only if the past cases show how to resolve this issue publicly, without looking at the customer account',
+      description:
+        'true only if the past cases show how to resolve this issue publicly, without looking at the customer account',
     },
-    confidence: { type: Type.NUMBER, description: '0 to 1: how confident you are the reply is correct and helpful' },
-    missingInfo: { type: Type.STRING, description: 'What a human would need to resolve this (empty if nothing)' },
+    confidence: {type: Type.NUMBER, description: '0 to 1: how confident you are the reply is correct and helpful'},
+    missingInfo: {type: Type.STRING, description: 'What a human would need to resolve this (empty if nothing)'},
   },
   required: ['reply', 'usedCaseIds', 'answerableFromEvidence', 'confidence', 'missingInfo'],
 };
@@ -28,9 +33,7 @@ ${config.brand}: ${c.brandReply}`,
 }
 
 function buildPrompt(message, classification, cases) {
-  const history = cases.length
-    ? formatCases(cases)
-    : '(no similar past cases were found)';
+  const history = cases.length ? formatCases(cases) : '(no similar past cases were found)';
 
   return `You draft Twitter replies for ${config.brand}, Spotify's customer support team.
 
