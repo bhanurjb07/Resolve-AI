@@ -1,0 +1,14 @@
+{
+  "brand": "SpotifyCares",
+  "chatModel": "gemini-3.1-flash-lite",
+  "judgeModel": "gemini-3.5-flash-lite",
+  "embeddingModel": "gemini-embedding-001",
+  "knowledgeBaseSize": 1600,
+  "majorityIntent": "feature_feedback",
+  "topK": 5,
+  "minSimilarity": 0.86,
+  "minSupportingCases": 2,
+  "minIntentConfidence": 0.6,
+  "minDraftConfidence": 0.6,
+  "updatedAt": "2026-09-12T20:49:38.229Z"
+}

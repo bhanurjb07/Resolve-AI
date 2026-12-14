@@ -1,0 +1,145 @@
+{
+  "totalRows": 2811774,
+  "brands": [
+    {
+      "brand": "AmazonHelp",
+      "replies": 169840,
+      "openingAnswered": 84637,
+      "dmReplyPct": 0.7,
+      "avgReplyChars": 124
+    },
+    {
+      "brand": "AppleSupport",
+      "replies": 106860,
+      "openingAnswered": 74632,
+      "dmReplyPct": 52.5,
+      "avgReplyChars": 137
+    },
+    {
+      "brand": "Uber_Support",
+      "replies": 56270,
+      "openingAnswered": 40029,
+      "dmReplyPct": 35.9,
+      "avgReplyChars": 110
+    },
+    {
+      "brand": "Delta",
+      "replies": 42253,
+      "openingAnswered": 28485,
+      "dmReplyPct": 16.5,
+      "avgReplyChars": 104
+    },
+    {
+      "brand": "SpotifyCares",
+      "replies": 43265,
+      "openingAnswered": 26940,
+      "dmReplyPct": 30.8,
+      "avgReplyChars": 130
+    },
+    {
+      "brand": "Tesco",
+      "replies": 38573,
+      "openingAnswered": 24887,
+      "dmReplyPct": 26.8,
+      "avgReplyChars": 139
+    },
+    {
+      "brand": "AmericanAir",
+      "replies": 36764,
+      "openingAnswered": 24506,
+      "dmReplyPct": 16.8,
+      "avgReplyChars": 103
+    },
+    {
+      "brand": "comcastcares",
+      "replies": 33031,
+      "openingAnswered": 23841,
+      "dmReplyPct": 71.5,
+      "avgReplyChars": 127
+    },
+    {
+      "brand": "SouthwestAir",
+      "replies": 28977,
+      "openingAnswered": 20986,
+      "dmReplyPct": 16.9,
+      "avgReplyChars": 117
+    },
+    {
+      "brand": "TMobileHelp",
+      "replies": 34317,
+      "openingAnswered": 20065,
+      "dmReplyPct": 81.9,
+      "avgReplyChars": 125
+    },
+    {
+      "brand": "British_Airways",
+      "replies": 29361,
+      "openingAnswered": 19611,
+      "dmReplyPct": 14,
+      "avgReplyChars": 124
+    },
+    {
+      "brand": "Ask_Spectrum",
+      "replies": 25860,
+      "openingAnswered": 17270,
+      "dmReplyPct": 49.5,
+      "avgReplyChars": 137
+    },
+    {
+      "brand": "VirginTrains",
+      "replies": 27817,
+      "openingAnswered": 14357,
+      "dmReplyPct": 2.6,
+      "avgReplyChars": 85
+    },
+    {
+      "brand": "UPSHelp",
+      "replies": 17817,
+      "openingAnswered": 14293,
+      "dmReplyPct": 68.3,
+      "avgReplyChars": 145
+    },
+    {
+      "brand": "hulu_support",
+      "replies": 21872,
+      "openingAnswered": 14194,
+      "dmReplyPct": 0.5,
+      "avgReplyChars": 136
+    },
+    {
+      "brand": "ChipotleTweets",
+      "replies": 18749,
+      "openingAnswered": 13853,
+      "dmReplyPct": 0.9,
+      "avgReplyChars": 73
+    },
+    {
+      "brand": "sprintcare",
+      "replies": 22381,
+      "openingAnswered": 12649,
+      "dmReplyPct": 47.7,
+      "avgReplyChars": 115
+    },
+    {
+      "brand": "XboxSupport",
+      "replies": 24557,
+      "openingAnswered": 12509,
+      "dmReplyPct": 20.9,
+      "avgReplyChars": 115
+    },
+    {
+      "brand": "AskPlayStation",
+      "replies": 19098,
+      "openingAnswered": 11397,
+      "dmReplyPct": 25.3,
+      "avgReplyChars": 99
+    },
+    {
+      "brand": "sainsburys",
+      "replies": 19466,
+      "openingAnswered": 10763,
+      "dmReplyPct": 23,
+      "avgReplyChars": 121
+    }
+  ]
+}

@@ -1,8 +1,8 @@
-import fs from 'fas';
+import fs from 'fs';
 import { parse } from 'csv-parse';
 
-//stream a CSV file row by row as objects
-//tttolerant of broken lines: sample.csv,like ends with a truncated record.
+// Stream a CSV file row by row as objects (header row = keys).
+// Tolerant of broken lines: sample.csv, for example, ends with a truncated record.
 export function readCsvRows(file) {
   return fs.createReadStream(file).pipe(
     parse({

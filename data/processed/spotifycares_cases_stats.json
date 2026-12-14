@@ -1,0 +1,11 @@
+{
+  "brand": "SpotifyCares",
+  "source": "twcs.csv",
+  "brandTweets": 43265,
+  "customerTweets": 45180,
+  "cases": 25543,
+  "train": 24242,
+  "test": 1301,
+  "avgTurns": 2.7,
+  "builtAt": "2026-09-12T19:33:39.421Z"
+}

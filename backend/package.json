@@ -1,16 +1,37 @@
 {
-  "name": "Resolve AI",
+  "name": "resolve-ai-support-agent-backend",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Resolve AI Support Agent - backend API, data pipeline and evaluation",
+  "type": "module",
+  "private": true,
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "dev": "node --watch src/server.js",
+    "start": "node src/server.js",
+    "analyze-brands": "node scripts/analyzeBrands.js",
+    "build-cases": "node scripts/buildCases.js",
+    "discover-intents": "node scripts/discoverIntents.js",
+    "db:init": "node scripts/initDB.js",
+    "index-cases": "node scripts/indexCases.js",
+    "kb:export": "node scripts/exportKb.js",
+    "kb:import": "node scripts/importKb.js",
+    "calibrate": "node scripts/calibrateThreshold.js",
+    "eval": "node eval/runEval.js",
+    "report": "node eval/buildReport.js",
+    "test": "vitest run"
   },
   "keywords": [],
   "author": "Bhanupratap Singh",
   "license": "ISC",
-  "type": "module",
   "dependencies": {
-    "dotenv": "^17.4.2"
+    "@google/genai": "^1.30.0",
+    "cors": "^2.8.5",
+    "csv-parse": "^6.1.0",
+    "dotenv": "^17.4.2",
+    "express": "^5.1.0",
+    "pg": "^8.16.3"
+  },
+  "devDependencies": {
+    "supertest": "^7.1.4",
+    "vitest": "^3.2.4"
   }
 }
