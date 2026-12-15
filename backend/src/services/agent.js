@@ -14,7 +14,11 @@ export async function runAgent(rawMessage, {excludeTweetId = null, saveRun = tru
 
   const {rows} = await pool.query('SELECT EXISTS (SELECT 1 FROM support_cases) AS ready');
   if (!rows[0].ready) {
-    throw new Error('The knowledge base is empty. Run "npm run db:init" and then "npm run index-cases" in backend/.');
+    const err = new Error(
+      'The knowledge base is empty. Run "npm run db:init" and then "npm run index-cases" in backend/.',
+    );
+    err.expose = true;
+    throw err;
   }
 
   const [classification, embedding] = await Promise.all([classifyMessage(rawMessage), embedText(message)]);

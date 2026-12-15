@@ -8,7 +8,9 @@ let client = null;
 
 function getClient() {
   if (!config.geminiApiKey) {
-    throw new Error('GEMINI_API_KEY is not set. Add it to backend/.env (see backend/.env.example).');
+    const err = new Error('GEMINI_API_KEY is not set. Add it to backend/.env (see backend/.env.example).');
+    err.expose = true;
+    throw err;
   }
   if (!client) client = new GoogleGenAI({apiKey: config.geminiApiKey});
   return client;
@@ -59,6 +61,8 @@ function friendlyError(err) {
   }
   const friendly = new Error(message);
   friendly.status = status;
+  // Only the messages we wrote above are safe to show to API clients; a raw upstream message is not.
+  friendly.expose = message !== raw;
   return friendly;
 }
 
@@ -98,7 +102,11 @@ export async function generateJson({prompt, schema, model = config.chatModel, te
   const response = await withRetry(() =>
     getClient().models.generateContent({model, contents: prompt, config: generationConfig}),
   );
-  return JSON.parse(response.text);
+  try {
+    return JSON.parse(response.text);
+  } catch {
+    throw new Error(`Gemini (${model}) returned invalid JSON: ${String(response.text).slice(0, 200)}`);
+  }
 }
 
 export async function embedTexts(texts) {

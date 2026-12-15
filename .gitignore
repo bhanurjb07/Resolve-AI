@@ -10,10 +10,3 @@ data/processed/*.jsonl
 
 # Evaluation scratch file (latest.json / report.md are kept as proof)
 backend/eval/results/progress.jsonl
-
-
-
-node_modules/
-.env
-data/twcs/
-data/processed/*.jsonl
